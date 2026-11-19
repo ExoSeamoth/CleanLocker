@@ -15,15 +15,24 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Restore dependencies
-        run: dotnet restore
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ hashFiles('**/*.csproj') }}
+          restore-keys: nuget-
 
-      - name: Build (Release)
-        run: dotnet build -c Release --no-restore
+      - run: dotnet restore
+
+      - run: dotnet build -c Release --no-restore
 
   publish:
     needs: build
     runs-on: ubuntu-latest
+    env:
+      # Node.js (JS actions) не использует системное хранилище CA, поэтому
+      # указываем ему файл с нашим корневым сертификатом (пишется в шаге ниже).
+      NODE_EXTRA_CA_CERTS: /etc/ssl/certs/gitea-ca.crt
     strategy:
       matrix:
         include:
@@ -40,8 +49,21 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - name: Trust custom root CA
+        run: |
+          echo "${{ secrets.CA_CERT }}" > /etc/ssl/certs/gitea-ca.crt
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ hashFiles('**/*.csproj') }}
+          restore-keys: nuget-
+
+      - run: dotnet restore
+
       - name: Publish (${{ matrix.os }})
-        run: dotnet publish CleanLocker/CleanLocker.csproj -c Release -r ${{ matrix.rid }} -o ./publish
+        run: dotnet publish CleanLocker/CleanLocker.csproj -c Release -r ${{ matrix.rid }} --no-restore -o ./publish
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
