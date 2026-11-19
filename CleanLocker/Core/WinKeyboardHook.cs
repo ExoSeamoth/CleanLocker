@@ -28,9 +28,11 @@ public sealed partial class WinKeyboardHook : IKeyboardHook
     {
         if (IsLocked) return;
         _hookProcDelegate = HookCallback;
-        IntPtr hMod = Marshal.GetHINSTANCE(typeof(WinKeyboardHook).Module);
-        
-        _hookId = SetWindowsHookExA(WhKeyboardLl, _hookProcDelegate, hMod, 0);
+
+        // WH_KEYBOARD_LL — низкоуровневый хук: процедура исполняется в контексте потока,
+        // установившего хук, в этом же процессе. hMod системе не нужен (для DLL-глобальных
+        // хуков), а GetHINSTANCE в single-file-сборке вернул бы -1 и сломал установку.
+        _hookId = SetWindowsHookExA(WhKeyboardLl, _hookProcDelegate, IntPtr.Zero, 0);
 
         if (_hookId == IntPtr.Zero)
         {

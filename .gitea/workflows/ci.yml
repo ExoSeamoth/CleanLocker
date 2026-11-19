@@ -24,14 +24,23 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/dotnet/sdk:10.0
+    strategy:
+      matrix:
+        include:
+          - os: win
+            rid: win-x64
+          - os: macos
+            rid: osx-x64
+          - os: linux
+            rid: linux-x64
     steps:
       - uses: actions/checkout@v4
 
-      - name: Publish single-file win-x64
-        run: dotnet publish CleanLocker/CleanLocker.csproj -c Release -r win-x64 -o ./publish
+      - name: Publish (${{ matrix.os }})
+        run: dotnet publish CleanLocker/CleanLocker.csproj -c Release -r ${{ matrix.rid }} -o ./publish
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CleanLocker-win-x64
+          name: cleanlocker-${{ matrix.os }}64-portable
           path: ./publish
