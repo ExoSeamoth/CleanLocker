@@ -3,7 +3,6 @@
 public sealed class MockKeyboardHook: IKeyboardHook
 {
     public bool IsLocked { get; private set; }
-    public bool IsMouseLocked { get; private set; }
 
     public void Lock()
     {
