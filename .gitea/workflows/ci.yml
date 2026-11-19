@@ -44,7 +44,7 @@ jobs:
         run: dotnet publish CleanLocker/CleanLocker.csproj -c Release -r ${{ matrix.rid }} -o ./publish
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v3
         with:
           name: cleanlocker-${{ matrix.os }}64-portable
           path: ./publish
