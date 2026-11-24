@@ -1,4 +1,4 @@
-﻿name: Buid and publish
+﻿name: Build and publish
 
 on:
   push:
@@ -10,10 +10,7 @@ env:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        os: [ win-x64, linux-x64, osx-arm64 ]
-    
+
     steps:
       - name: Trust custom root CA
         env:
@@ -34,19 +31,39 @@ jobs:
       - name: Restore dependencies
         run: dotnet restore --locked-mode
 
-      - name: Publish app
+      - name: Publish apps
+        env:
+          RUNTIMES: 'win-x64 linux-x64 osx-arm64'
         run: |
-          dotnet publish \
-          -c Release \
-          --no-restore \
-          -p:ContinuousIntegrationBuild=true \
-          -p:DebugType=none \
-          -r ${{ matrix.os }} \
-          -o ./publish
+          for runtime in ${RUNTIMES}; do
+            echo "Publishing for $runtime..."
 
-      - name: Upload published artifact
+            dotnet publish \
+              -c Release \
+              --no-restore \
+              -p:ContinuousIntegrationBuild=true \
+              -p:DebugType=none \
+              -r "$runtime" \
+              -o "./publish/$runtime"
+          done
+
+      - name: Upload win-x64 published artifact
         uses: actions/upload-artifact@v7
         with:
-          name: cleanlocker-${{ matrix.os }}-portable
-          path: ./publish
+          name: cleanlocker-win-x64-portable
+          path: ./publish/win-x64
+          if-no-files-found: error
+
+      - name: Upload linux-x64 published artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: cleanlocker-linux-x64-portable
+          path: ./publish/linux-x64
+          if-no-files-found: error
+
+      - name: Upload osx-arm64 published artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: cleanlocker-osx-arm64-portable
+          path: ./publish/osx-arm64
           if-no-files-found: error
