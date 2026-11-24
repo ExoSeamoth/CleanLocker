@@ -20,7 +20,7 @@ jobs:
 
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
           cache: true
@@ -35,7 +35,7 @@ jobs:
           -r ${{ matrix.os }} -o ./publish
 
       - name: Upload published artifact
-        uses: actions/upload-artifact@v8
+        uses: actions/upload-artifact@v7
         with:
           name: cleanlocker-${{ matrix.os }}-portable
           path: ./publish
