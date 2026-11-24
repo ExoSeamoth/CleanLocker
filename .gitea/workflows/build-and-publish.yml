@@ -31,9 +31,13 @@ jobs:
 
       - name: Publish app
         run: |
-          dotnet publish -c Release --no-restore\
-          -p:ContinuousIntegrationBuild=true -p:DebugType=none \
-          -r ${{ matrix.os }} -o ./publish
+          dotnet publish \
+          -c Release \
+          --no-restore \
+          -p:ContinuousIntegrationBuild=true \
+          -p:DebugType=none \
+          -r ${{ matrix.os }} \
+          -o ./publish
 
       - name: Upload published artifact
         uses: actions/upload-artifact@v7
