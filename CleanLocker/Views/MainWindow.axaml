@@ -1,29 +1,66 @@
-<fa:FAAppWindow xmlns="https://github.com/avaloniaui"
+<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:CleanLocker.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:fa="clr-namespace:FluentAvalonia.UI.Windowing;assembly=FluentAvalonia"
         mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="280"
         x:Class="CleanLocker.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        Width="400" Height="280"
+        Width="400" Height="280" Padding="16 48 16 12"
+        Title="CleanLocker"
         Icon="/Assets/avalonia-logo.ico"
-        Title=""
         WindowStartupLocation="CenterScreen"
-        CanResize="False"
-        CanMaximize="False"
-        CanMinimize="False"
-        ExtendClientAreaToDecorationsHint="True">
-    <Grid RowDefinitions="35 *">
-        <StackPanel Grid.Row="1"
-                    Spacing="10" Margin="10 0"
-                    VerticalAlignment="Center">
-            <Button Content="{Binding ButtonText}" Command="{Binding LockUnlockCommand}" />
-        </StackPanel>
-    </Grid>
+        CanMinimize="False" CanMaximize="False" CanResize="False"
+        ExtendClientAreaToDecorationsHint="True"
+        Background="{DynamicResource SurfaceBrush}"
+        WindowDrawnDecorations.TitleBarDecorations="CloseButton">
+    <Grid RowDefinitions="* Auto Auto">
+        
+        <Border x:Name="StatusCard" Grid.Row="0"
+                Classes.Locked="{Binding IsKeyboardLocked, Mode=OneWay}">
+            <Grid ColumnDefinitions="Auto *">
+                <Border x:Name="IconBackground" Grid.Column="0"
+                        Classes.Locked="{Binding IsKeyboardLocked, Mode=OneWay}"
+                        Width="44" Height="{Binding $self.Width}"
+                        Margin="16 0"
+                        Padding="11">
+                    <PathIcon x:Name="IconData" Data="{Binding IconData, Mode=OneWay}"
+                              Classes.Locked="{Binding IsKeyboardLocked, Mode=OneWay}"
+                              Width="22" Height="{Binding $self.Width}"/>
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center"
+                            Margin="0 0 8 0">
+                    <TextBlock x:Name="StatusTitle" Text="{Binding Title, Mode=OneWay}" />
+                    <TextBlock x:Name="StatusDescription" Text="{Binding Description, Mode=OneWay}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Grid>
+        </Border>
 
-    <!-- <Grid ColumnDefinitions="* 1.75*"> -->
-    <!--     <Border Background="DimGray" CornerRadius=" 0 8 8 0"/> -->
-    <!-- </Grid> -->
-</fa:FAAppWindow>
+        <Button x:Name="KeyboardButton"
+                Margin="0 20 0 8"
+                Grid.Row="1" Command="{Binding LockUnlockCommand, Mode=OneTime}"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center"
+                Classes.Locked="{Binding IsKeyboardLocked, Mode=OneWay}">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+                <PathIcon Data="{Binding IconData, Mode=OneWay}"
+                          Width="18" Height="{Binding $self.Width}" />
+                <TextBlock Text="{Binding Button, Mode=OneWay}"
+                           FontSize="14"
+                           FontWeight="600"/>
+            </StackPanel>
+        </Button>
+
+        <TextBlock Grid.Row="2"
+                   Foreground="{DynamicResource TextMutedBrush}"
+                   Text="{Binding Hint, Mode=OneWay}" />
+    </Grid>
+    
+    <Window.Transitions>
+        <Transitions>
+            <BrushTransition Property="Background" Duration="0:0:0.2" Easing="QuadraticEaseInOut" />
+            <BrushTransition Property="BorderBrush" Duration="0:0:0.2" Easing="QuadraticEaseInOut" />
+        </Transitions>
+    </Window.Transitions>
+</Window>

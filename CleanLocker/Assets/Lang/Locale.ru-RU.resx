@@ -19,10 +19,31 @@
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
     
-    <data name="Lock">
-        <value>Заблокировать</value>
+    <data name="ButtonUnlocked">
+        <value>Заблокировать клавиатуру</value>
     </data>
-    <data name="Unlock">
-        <value>Разблокировать</value>
+    <data name="ButtonLocked">
+        <value>Разблокировать клавиатуру</value>
+    </data>
+    <data name="TitleUnlocked" xml:space="preserve">
+        <value>Клавиатура разблокирована</value>
+    </data>
+    <data name="TitleLocked" xml:space="preserve">
+        <value>Клавиатура заблокирована</value>
+    </data>
+    <data name="HintLocked" xml:space="preserve">
+        <value>Закрытие окна приложения разблокируюет клавиатуру.</value>
+    </data>
+    <data name="HintUnlocked" xml:space="preserve">
+        <value>Мышь продолжает работать пока клавиатура заблокирована.</value>
+    </data>
+    <data name="DescriptionLocked" xml:space="preserve">
+        <value>Нажатия на клавиатуру игнорируются. Используйте кнопку внизу чтобы разблокировать клавиатуру.</value>
+    </data>
+    <data name="DescriptionUnlocked" xml:space="preserve">
+        <value>Все клавиши работают стандартно. Заблокируюте их прежде чем начать чистить.</value>
+    </data>
+    <data name="ModePill" xml:space="preserve">
+        <value>ОЧИСТКА</value>
     </data>
 </root>

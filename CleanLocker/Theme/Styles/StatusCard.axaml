@@ -1,0 +1,61 @@
+﻿<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Design.PreviewWith>
+        <Border Padding="20">
+            <!-- Add Controls for Previewer Here -->
+        </Border>
+    </Design.PreviewWith>
+
+    <!-- Add Styles Here -->
+    <Style Selector="Border#StatusCard">
+        <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+        <Setter Property="BoxShadow" Value="{DynamicResource ShadowCard}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.2" Easing="QuadraticEaseInOut" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.2" Easing="QuadraticEaseInOut" />
+            </Transitions>
+        </Setter>
+        
+        <Style Selector="^.Locked">
+            <Setter Property="Background" Value="{DynamicResource SurfaceWarnBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource WarningBorderBrush}" />
+        </Style>
+
+        <Style Selector="^ Border#IconBackground">
+            <Setter Property="Background" Value="{DynamicResource AccentTintBrush}" />
+            <Setter Property="CornerRadius" Value="22" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.2" Easing="QuadraticEaseInOut" />
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.2" Easing="QuadraticEaseInOut" />
+                </Transitions>
+            </Setter>
+
+            <Style Selector="^.Locked">
+                <Setter Property="Background" Value="{DynamicResource WarningTintBrush}" />
+            </Style>
+
+            <Style Selector="^ > PathIcon#IconData">
+                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                <Style Selector="^.Locked">
+                    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                </Style>
+            </Style>
+
+        </Style>
+        <Style Selector="^ TextBlock#StatusTitle">
+            <Setter Property="Foreground" Value="{DynamicResource TextStrongBrush}" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="500" />
+        </Style>
+        <Style Selector="^ TextBlock#StatusDescription">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="400" />
+        </Style>
+    </Style>
+</Styles>

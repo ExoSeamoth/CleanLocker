@@ -30,8 +30,6 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     env:
-      # Node.js (JS actions) не использует системное хранилище CA, поэтому
-      # указываем ему файл с нашим корневым сертификатом (пишется в шаге ниже).
       NODE_EXTRA_CA_CERTS: /etc/ssl/certs/gitea-ca.crt
     strategy:
       matrix:
@@ -60,7 +58,6 @@ jobs:
           key: nuget-${{ hashFiles('**/*.csproj') }}
           restore-keys: nuget-
 
-      # Restore с RID, чтобы assets-файл содержал target net10.0/<rid> для publish --no-restore
       - run: dotnet restore -r ${{ matrix.rid }}
 
       - name: Publish (${{ matrix.os }})

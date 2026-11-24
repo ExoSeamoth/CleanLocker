@@ -1,0 +1,101 @@
+﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Add Resources Here -->
+    <Design.PreviewWith>
+        <!-- Add Controls for Previewer Here -->
+        <StackPanel>
+            <Grid ColumnDefinitions="* *">
+                <ThemeVariantScope Grid.Column="0" RequestedThemeVariant="Light">
+                    <Border Background="{DynamicResource SurfaceBrush}" Padding="10">
+                        <StackPanel Spacing="5">
+                            <Button Content="Click me!" />
+                            <Button Content="Click me!" IsEnabled="False" />
+
+                        </StackPanel>
+                    </Border>
+                </ThemeVariantScope>
+
+                <ThemeVariantScope Grid.Column="1" RequestedThemeVariant="Dark">
+                    <Border Background="{DynamicResource SurfaceBrush}" Padding="10">
+                        <StackPanel Spacing="5">
+                            <Button Content="Click me!" />
+                            <Button Content="Click me!" IsEnabled="False" />
+
+                        </StackPanel>
+                    </Border>
+                </ThemeVariantScope>
+
+            </Grid>
+        </StackPanel>
+    </Design.PreviewWith>
+
+    <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="MinHeight" Value="52" />
+        <Setter Property="Width" Value="NaN" />
+        <Setter Property="Padding" Value="12 0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition Property="RenderTransform"
+                                               Duration="0:0:0.12"
+                                               Easing="QuadraticEaseInOut" />
+            </Transitions>
+        </Setter>
+        
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border x:Name="PART_Border"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}"
+                        BoxShadow="{DynamicResource ShadowButton}">
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    <Border.Transitions>
+                        <Transitions>
+                            <BrushTransition Property="Background" Duration="0:0:0.2" Easing="QuadraticEaseInOut" />
+                            <BrushTransition Property="BorderBrush" Duration="0:0:0.2" Easing="QuadraticEaseInOut" />
+                        </Transitions>
+                    </Border.Transitions>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:focus-visible">
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+            <Style Selector="^ /template/ Border#PART_Border">
+                <Setter Property="BoxShadow" Value="{DynamicResource ShadowFocus}" />
+            </Style>
+        </Style>
+
+        <Style Selector="^:pointerover">
+            <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+        </Style>
+
+        <Style Selector="^:pressed">
+            <Setter Property="RenderTransform" Value="translate(0px, 1px)" />
+        </Style>
+
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+
+        <Style Selector="^.Locked">
+            <Setter Property="Background" Value="{DynamicResource WarningFillBrush}" />
+            <Style Selector="^:pointerover">
+                <Setter Property="Background" Value="{DynamicResource WarningHoverBrush}" />
+            </Style>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

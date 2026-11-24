@@ -1,0 +1,43 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    Dark colour tokens used by CleanLocker. Key pattern: <Token>Brush; shadows: Shadow*.
+    Only keys referenced by the app or the Penpot handoff (04 - Handoff / specs) are kept.
+  -->
+
+  <!-- Surfaces -->
+  <SolidColorBrush x:Key="SurfaceBrush" Color="#1D1D1A" />
+  <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="#252522" />
+  <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#2A2A27" />
+  <SolidColorBrush x:Key="SurfaceWarnBrush" Color="#2A2620" />
+
+  <!-- Text -->
+  <SolidColorBrush x:Key="TextBrush" Color="#E7E5E4" />
+  <SolidColorBrush x:Key="TextStrongBrush" Color="#F5F5F4" />
+  <SolidColorBrush x:Key="TextSecondaryBrush" Color="#A6A09B" />
+  <SolidColorBrush x:Key="TextMutedBrush" Color="#79716B" />
+  <SolidColorBrush x:Key="InkBrush" Color="#1C1917" />
+
+  <!-- Borders -->
+  <SolidColorBrush x:Key="BorderBrush" Color="#40403E" />
+  <SolidColorBrush x:Key="BorderSubtleBrush" Color="#1AFFFFFF" />
+
+  <!-- Accent -->
+  <SolidColorBrush x:Key="AccentBrush" Color="#93B0FF" />
+  <SolidColorBrush x:Key="AccentHoverBrush" Color="#A6BFFF" />
+  <SolidColorBrush x:Key="AccentTintBrush" Color="#1A93B0FF" />
+
+  <!-- Warning: locked keyboard state -->
+  <SolidColorBrush x:Key="WarningBrush" Color="#FCBB00" />
+  <SolidColorBrush x:Key="WarningFillBrush" Color="#F99C00" />
+  <SolidColorBrush x:Key="WarningHoverBrush" Color="#FFAF1F" />
+  <SolidColorBrush x:Key="WarningTintBrush" Color="#24F99C00" />
+  <SolidColorBrush x:Key="WarningBorderBrush" Color="#59F99C00" />
+
+  <!-- Elevation, dark -->
+  <BoxShadows x:Key="ShadowCard">0 1 6 0 #73000000</BoxShadows>
+  <BoxShadows x:Key="ShadowButton">0 2 2 0 #111110</BoxShadows>
+  <BoxShadows x:Key="ShadowFocus">0 10 20 -14 #8093B0FF</BoxShadows>
+
+</ResourceDictionary>

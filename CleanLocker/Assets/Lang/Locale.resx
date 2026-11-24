@@ -19,10 +19,31 @@
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
     
-    <data name="Lock">
-        <value>Lock</value>
+    <data name="ButtonUnlocked">
+        <value>Lock keyboard</value>
     </data>
-    <data name="Unlock">
-        <value>Unlock</value>
+    <data name="ButtonLocked">
+        <value>Unlock keyboard</value>
+    </data>
+    <data name="TitleLocked" xml:space="preserve">
+        <value>Keyboard is locked</value>
+    </data>
+    <data name="TitleUnlocked" xml:space="preserve">
+        <value>Keyboard is unlocked</value>
+    </data>
+    <data name="HintLocked" xml:space="preserve">
+        <value>Closing this window unlocks the keyboard immediately.</value>
+    </data>
+    <data name="DescriptionLocked" xml:space="preserve">
+        <value>Every key press is ignored. Click the button below with your mouse to release the keyboard.</value>
+    </data>
+    <data name="HintUnlocked" xml:space="preserve">
+        <value>The mouse keeps working while the keyboard is locked.</value>
+    </data>
+    <data name="DescriptionUnlocked" xml:space="preserve">
+        <value>All keys work normally. Lock them before you wipe the keyboard down.</value>
+    </data>
+    <data name="ModePill" xml:space="preserve">
+        <value>CLEANING</value>
     </data>
 </root>

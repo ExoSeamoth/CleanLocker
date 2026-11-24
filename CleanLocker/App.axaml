@@ -2,7 +2,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="CleanLocker.App"
              xmlns:local="using:CleanLocker"
-             xmlns:styling="clr-namespace:FluentAvalonia.Styling;assembly=FluentAvalonia"
              RequestedThemeVariant="Default">
     <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
 
@@ -11,7 +10,18 @@
     </Application.DataTemplates>
 
     <Application.Styles>
-        <styling:FluentAvaloniaTheme/>
+        <SimpleTheme />
+        <StyleInclude Source="avares://CleanLocker/Theme/Styles/StatusCard.axaml"/>
     </Application.Styles>
-    
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceInclude x:Key="Light" Source="avares://CleanLocker/Theme/Tokens/LightColors.axaml" />
+                <ResourceInclude x:Key="Dark" Source="avares://CleanLocker/Theme/Tokens/DarkColors.axaml" />
+            </ResourceDictionary.ThemeDictionaries>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://CleanLocker/Theme/Controls/Button.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
 </Application>
