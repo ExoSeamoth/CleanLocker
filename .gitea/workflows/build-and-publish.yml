@@ -13,7 +13,7 @@ jobs:
 
     steps:
       - name: Trust custom root CA
-        run: echo ${secrets.CA_CERT} > /etc/ssl/certs/gitea-ca.crt
+        run: echo ${{secrets.CA_CERT}} > /etc/ssl/certs/gitea-ca.crt
 
       - uses: actions/checkout@v7
 
