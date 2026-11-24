@@ -16,7 +16,12 @@ jobs:
     
     steps:
       - name: Trust custom root CA
-        run: echo "${{ secrets.CA_CERT }}" > /etc/ssl/certs/gitea-ca.crt
+        env:
+          CA_CERT: ${{ secrets.CA_CERT }}
+        run: |
+          printf '%s\n' "$CA_CERT" |
+            sudo tee /usr/local/share/ca-certificates/gitea-ca.crt > /dev/null
+          sudo update-ca-certificates
 
       - uses: actions/checkout@v7
 
