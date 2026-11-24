@@ -1,0 +1,42 @@
+﻿name: Buid and publish
+
+on:
+  push:
+    branches: [ main ]
+
+env:
+  DOTNET_VERSION: '11.0.x'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ win-x64, linux-x64, osx-arm64 ]
+    
+    steps:
+      - name: Trust custom root CA
+        run: echo "${{ secrets.CA_CERT }}" > /etc/ssl/certs/gitea-ca.crt
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+          cache: true
+
+      - name: Restore dependencies
+        run: dotnet restore --locked-mode
+
+      - name: Publish app
+        run: |
+          dotnet publish -c Release --no-restore\
+          -p:ContinuousIntegrationBuild=true -p:DebugType=none \
+          -r ${{ matrix.os }} -o ./publish
+
+      - name: Upload published artifact
+        uses: actions/upload-artifact@v8
+        with:
+          name: cleanlocker-${{ matrix.os }}-portable
+          path: ./publish
+          if-no-files-found: error
