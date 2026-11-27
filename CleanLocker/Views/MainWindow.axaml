@@ -8,12 +8,13 @@
         x:DataType="vm:MainViewModel"
         Width="400" Height="280" Padding="16 48 16 12"
         Title="CleanLocker"
-        Icon="/Assets/avalonia-logo.ico"
+        Icon="/Assets/cleanlocker.ico"
         WindowStartupLocation="CenterScreen"
         CanMinimize="False" CanMaximize="False" CanResize="False"
         ExtendClientAreaToDecorationsHint="True"
         Background="{DynamicResource SurfaceBrush}"
-        WindowDrawnDecorations.TitleBarDecorations="CloseButton">
+        WindowDrawnDecorations.TitleBarDecorations="CloseButton"
+        >
     <Grid RowDefinitions="* Auto Auto">
         
         <Border x:Name="StatusCard" Grid.Row="0"
