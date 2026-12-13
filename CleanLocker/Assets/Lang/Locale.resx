@@ -43,6 +43,15 @@
     <data name="DescriptionUnlocked" xml:space="preserve">
         <value>All keys work normally. Lock them before you wipe the keyboard down.</value>
     </data>
+    <data name="LockFailed" xml:space="preserve">
+        <value>Could not lock the keyboard. Try again.</value>
+    </data>
+    <data name="LockFailedPermission" xml:space="preserve">
+        <value>Allow CleanLocker in System Settings → Privacy &amp; Security → Accessibility, then try again.</value>
+    </data>
+    <data name="LockFailedUnsupported" xml:space="preserve">
+        <value>Global keyboard locking is not available in this session. On Linux, use an X11 session; Wayland does not allow it.</value>
+    </data>
     <data name="ModePill" xml:space="preserve">
         <value>CLEANING</value>
     </data>
