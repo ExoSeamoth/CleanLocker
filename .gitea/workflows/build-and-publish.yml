@@ -12,9 +12,10 @@ permissions:
 
 env:
   DOTNET_VERSION: '11.0.100'
-  RIDS: 'win-x64 win-arm64 linux-x64 linux-arm64 osx-x64 osx-arm64'
+  ALL_RIDS: 'win-x64 win-arm64 linux-x64 linux-arm64 osx-x64 osx-arm64'
   NODE_EXTRA_CA_CERTS: /etc/ssl/certs/gitea-ca.crt
-  # The runner image has no libicu; the SDK only runs, the published app keeps globalization.
+  # The runner image has no libicu. The SDK runs in invariant mode; the published
+  # app keeps globalization, and CleanLocker.csproj marks the ru-RU resources explicitly.
   DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: '1'
 
 jobs:
@@ -31,24 +32,37 @@ jobs:
 
       - uses: actions/setup-dotnet@v6
         with:
+          # The runner's cache service is unavailable; enabling it only adds a failed request.
           dotnet-version: ${{ env.DOTNET_VERSION }}
-          cache: true
-          cache-dependency-path: '**/packages.lock.json'
 
       - name: Resolve version
         run: |
           if [[ "$GITHUB_REF" == refs/tags/* ]]; then
             echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+            echo "BUILD_RIDS=$ALL_RIDS" >> "$GITHUB_ENV"
           else
             echo "VERSION=0.0.0-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+            # A single RID is enough to compile and smoke-test packaging on PR/main.
+            echo "BUILD_RIDS=linux-x64" >> "$GITHUB_ENV"
           fi
 
       - name: Restore dependencies
+        # Full restore validates the lock file for every RID, including release builds.
         run: dotnet restore --locked-mode
 
       - name: Publish apps
         run: |
-          for rid in $RIDS; do
+          set -euo pipefail
+
+          jobs=$(nproc)
+          jobs=$(( jobs / 2 ))
+          if [ "$jobs" -lt 1 ]; then jobs=1; fi
+          if [ "$jobs" -gt 3 ]; then jobs=3; fi
+
+          echo "Publishing $BUILD_RIDS with $jobs parallel jobs"
+          printf '%s\n' $BUILD_RIDS | xargs -P "$jobs" -I{} bash -c '
+            set -euo pipefail
+            rid="$1"
             echo "Publishing for $rid..."
             dotnet publish ./CleanLocker/CleanLocker.csproj \
               -c Release \
@@ -58,24 +72,92 @@ jobs:
               -p:Version="$VERSION" \
               -r "$rid" \
               -o "./publish/$rid"
-          done
+
+            exe="./publish/$rid/CleanLocker"
+            if [[ "$rid" == win-* ]]; then exe+=".exe"; fi
+            grep -aq "ru-RU/CleanLocker.resources.dll" "$exe" || {
+              echo "Russian resources are missing from $exe" >&2
+              exit 1
+            }
+          ' _ {}
 
       - name: Package apps
         run: |
-          rm -rf dist
-          for rid in $RIDS; do
-            python3 scripts/package.py "$rid" "$VERSION" "publish/$rid" dist
-          done
-          (cd dist && sha256sum *.zip *.tar.gz > SHA256SUMS.txt)
+          set -euo pipefail
 
-      - name: Upload build artifact
-        # Artifact storage is optional; Gitea Releases are the download path.
-        continue-on-error: true
-        uses: actions/upload-artifact@v7
-        with:
-          name: cleanlocker-${{ env.VERSION }}
-          path: dist/
-          if-no-files-found: error
+          dist="$PWD/dist"
+          rm -rf "$dist"
+          mkdir -p "$dist"
+
+          for rid in $BUILD_RIDS; do
+            echo "Packaging $rid..."
+            stage=$(mktemp -d)
+            name="CleanLocker-$VERSION-$rid"
+            root="$stage/$name"
+            mkdir -p "$root"
+
+            if [[ "$rid" == osx-* ]]; then
+              macos="$root/CleanLocker.app/Contents/MacOS"
+              mkdir -p "$macos"
+              cp -a "publish/$rid/." "$macos/"
+              chmod +x "$macos/CleanLocker"
+              bundle_version=$(printf '%s' "$VERSION" | awk -F'[^0-9]+' '{print $1"."$2"."$3}')
+              cat > "$root/CleanLocker.app/Contents/Info.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleDisplayName</key><string>CleanLocker</string>
+            <key>CFBundleExecutable</key><string>CleanLocker</string>
+            <key>CFBundleIdentifier</key><string>app.cleanlocker</string>
+            <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+            <key>CFBundleName</key><string>CleanLocker</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleShortVersionString</key><string>$VERSION</string>
+            <key>CFBundleVersion</key><string>$bundle_version</string>
+            <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+            <key>LSMinimumSystemVersion</key><string>11.0</string>
+            <key>NSHighResolutionCapable</key><true/>
+          </dict>
+          </plist>
+          EOF
+            else
+              cp -a "publish/$rid/." "$root/"
+              if [[ "$rid" != win-* ]]; then
+                chmod +x "$root/CleanLocker"
+              fi
+            fi
+
+            cp README.md LICENSE.md "$root/"
+
+            if [[ "$rid" == linux-* ]]; then
+              archive="$dist/$name.tar.gz"
+              tar -czf "$archive" -C "$stage" "$name"
+              tar -tzf "$archive" > "$stage/list.txt"
+              grep -qx "$name/CleanLocker" "$stage/list.txt"
+              mkdir "$stage/check"
+              tar -xzf "$archive" -C "$stage/check" "$name/CleanLocker"
+              test -x "$stage/check/$name/CleanLocker"
+            else
+              archive="$dist/$name.zip"
+              (cd "$stage" && zip -qry "$archive" "$name")
+              unzip -Z1 "$archive" > "$stage/list.txt"
+              if [[ "$rid" == osx-* ]]; then
+                expected="$name/CleanLocker.app/Contents/MacOS/CleanLocker"
+                grep -qx "$expected" "$stage/list.txt"
+                mkdir "$stage/check"
+                unzip -q "$archive" -d "$stage/check" "$expected"
+                test -x "$stage/check/$expected"
+              else
+                grep -qx "$name/CleanLocker.exe" "$stage/list.txt"
+              fi
+            fi
+
+            rm -rf "$stage"
+            echo "  -> $(basename "$archive")"
+          done
+
+          (cd dist && shopt -s nullglob && files=(*.zip *.tar.gz) && sha256sum "${files[@]}" > SHA256SUMS.txt)
 
       - name: Create Gitea release
         if: startsWith(github.ref, 'refs/tags/v')
@@ -110,32 +192,25 @@ jobs:
             echo
           } > "$RUNNER_TEMP/release-body.md"
 
-          python3 - "$TAG" "CleanLocker $VERSION" "$PRERELEASE" "$RUNNER_TEMP/release-body.md" > "$RUNNER_TEMP/release.json" <<'PY'
-          import json
-          import sys
-
-          tag, name, prerelease, body_path = sys.argv[1:]
-          with open(body_path, encoding="utf-8") as body_file:
-              body = body_file.read()
-          print(json.dumps({
-              "tag_name": tag,
-              "name": name,
-              "body": body,
-              "prerelease": prerelease == "true",
-          }, ensure_ascii=False))
-          PY
+          jq -n \
+            --arg tag "$TAG" \
+            --arg name "CleanLocker $VERSION" \
+            --argjson prerelease "$PRERELEASE" \
+            --rawfile body "$RUNNER_TEMP/release-body.md" \
+            '{tag_name: $tag, name: $name, body: $body, prerelease: $prerelease}' \
+            > "$RUNNER_TEMP/release.json"
 
           HTTP=$(curl -sS -o "$RUNNER_TEMP/existing.json" -w '%{http_code}' \
             -H "Authorization: token $GITHUB_TOKEN" \
             "$API/repos/$GITHUB_REPOSITORY/releases/tags/$TAG")
 
           if [ "$HTTP" = "200" ]; then
-            RELEASE_ID=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["id"])' "$RUNNER_TEMP/existing.json")
-            for ASSET_ID in $(python3 -c 'import json,sys; [print(a["id"]) for a in json.load(open(sys.argv[1])).get("assets", [])]' "$RUNNER_TEMP/existing.json"); do
+            RELEASE_ID=$(jq -r '.id' "$RUNNER_TEMP/existing.json")
+            while read -r ASSET_ID; do
               curl -sS --fail-with-body -X DELETE \
                 -H "Authorization: token $GITHUB_TOKEN" \
                 "$API/repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets/$ASSET_ID" > /dev/null
-            done
+            done < <(jq -r '.assets[]?.id' "$RUNNER_TEMP/existing.json")
             curl -sS --fail-with-body -X PATCH \
               -H "Authorization: token $GITHUB_TOKEN" \
               -H 'Content-Type: application/json' \
@@ -148,7 +223,7 @@ jobs:
               -H 'Content-Type: application/json' \
               -d @"$RUNNER_TEMP/release.json" \
               "$API/repos/$GITHUB_REPOSITORY/releases")
-            RELEASE_ID=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])' <<< "$RESPONSE")
+            RELEASE_ID=$(jq -r '.id' <<< "$RESPONSE")
             echo "Created release $TAG"
           fi
 
