@@ -114,6 +114,33 @@ namespace CleanLocker.Assets.Lang {
         }
         
         /// <summary>
+        ///     Looks up a localized string similar to Could not lock the keyboard. Try again..
+        /// </summary>
+        internal static string LockFailed {
+            get {
+                return ResourceManager.GetString("LockFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Allow CleanLocker in System Settings → Privacy &amp; Security → Accessibility, then try again..
+        /// </summary>
+        internal static string LockFailedPermission {
+            get {
+                return ResourceManager.GetString("LockFailedPermission", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Global keyboard locking is not available in this session. On Linux, use an X11 session; Wayland does not allow it..
+        /// </summary>
+        internal static string LockFailedUnsupported {
+            get {
+                return ResourceManager.GetString("LockFailedUnsupported", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///     Looks up a localized string similar to CLEANING.
         /// </summary>
         internal static string ModePill {

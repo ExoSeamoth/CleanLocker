@@ -10,8 +10,8 @@ public sealed partial class MacKeyboardHook : IKeyboardHook
     // swallowed (the callback returns NULL). The tap must live on a thread that runs
     // a run loop, so Lock starts one.
     // shortcut: requires the app to be a trusted Accessibility client, otherwise
-    // CGEventTapCreate returns NULL and Lock() silently fails; upgrade to prompting
-    // the user to grant access in System Settings if that happens.
+    // CGEventTapCreate returns NULL and Lock returns PermissionDenied; upgrade to
+    // prompting the user to grant access in System Settings if that happens.
 
     private const uint CgEventTapDefault = 0; // kCGHIDEventTap, kCGHeadInsertEventTap, kCGEventTapOptionDefault
     private const ulong EventMask = (1UL << 10) | (1UL << 11) | (1UL << 12); // keyDown, keyUp, flagsChanged
@@ -23,6 +23,7 @@ public sealed partial class MacKeyboardHook : IKeyboardHook
     private CgEventTapCallback? _callback;
     private Thread? _thread;
     private ManualResetEventSlim? _ready;
+    private LockResult _result = LockResult.Failed;
 
     public bool IsLocked { get; private set; }
 
@@ -44,9 +45,9 @@ public sealed partial class MacKeyboardHook : IKeyboardHook
     [LibraryImport("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation")]
     private static partial void CFRunLoopStop(IntPtr runLoop);
 
-    public void Lock()
+    public LockResult Lock()
     {
-        if (IsLocked) return;
+        if (IsLocked) return LockResult.Success;
 
         _callback = OnEvent;
         _ready = new ManualResetEventSlim(false);
@@ -59,10 +60,11 @@ public sealed partial class MacKeyboardHook : IKeyboardHook
             _thread = null;
             _ready = null;
             _callback = null;
-            return;
+            return _result;
         }
 
         IsLocked = true;
+        return LockResult.Success;
     }
 
     public void Unlock()
@@ -82,10 +84,22 @@ public sealed partial class MacKeyboardHook : IKeyboardHook
 
     private void RunTapLoop()
     {
-        _eventTap = CGEventTapCreate(CgEventTapDefault, CgEventTapDefault, CgEventTapDefault,
-            EventMask, Marshal.GetFunctionPointerForDelegate(_callback!), IntPtr.Zero);
-        _runLoop = CFRunLoopGetCurrent();
-        _ready?.Set();
+        try
+        {
+            _eventTap = CGEventTapCreate(CgEventTapDefault, CgEventTapDefault, CgEventTapDefault,
+                EventMask, Marshal.GetFunctionPointerForDelegate(_callback!), IntPtr.Zero);
+            _runLoop = CFRunLoopGetCurrent();
+            _result = _eventTap == IntPtr.Zero ? LockResult.PermissionDenied : LockResult.Success;
+        }
+        catch
+        {
+            _eventTap = IntPtr.Zero;
+            _result = LockResult.Failed;
+        }
+        finally
+        {
+            _ready?.Set();
+        }
 
         if (_eventTap == IntPtr.Zero) return;
 

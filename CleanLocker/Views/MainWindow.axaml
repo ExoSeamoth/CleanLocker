@@ -55,6 +55,8 @@
 
         <TextBlock Grid.Row="2"
                    Foreground="{DynamicResource TextMutedBrush}"
+                   TextWrapping="Wrap"
+                   Classes.Error="{Binding HasError, Mode=OneWay}"
                    Text="{Binding Hint, Mode=OneWay}" />
     </Grid>
     
