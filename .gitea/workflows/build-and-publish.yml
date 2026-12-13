@@ -14,9 +14,6 @@ env:
   DOTNET_VERSION: '11.0.100'
   ALL_RIDS: 'win-x64 win-arm64 linux-x64 linux-arm64 osx-x64 osx-arm64'
   NODE_EXTRA_CA_CERTS: /etc/ssl/certs/gitea-ca.crt
-  # The runner image has no libicu. The SDK runs in invariant mode; the published
-  # app keeps globalization, and CleanLocker.csproj marks the ru-RU resources explicitly.
-  DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: '1'
 
 jobs:
   publish:
@@ -29,6 +26,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+
+      - name: Install ICU
+        # Without ICU the SDK cannot detect the ru-RU resx culture and silently drops it.
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libicu-dev
 
       - uses: actions/setup-dotnet@v6
         with:
@@ -79,6 +82,11 @@ jobs:
               echo "Russian resources are missing from $exe" >&2
               exit 1
             }
+            satellite="CleanLocker/bin/Release/net11.0/$rid/ru-RU/CleanLocker.resources.dll"
+            if grep -aq "Locale.ru-RU.ru-RU.resources" "$satellite"; then
+              echo "Malformed Russian resource name in $satellite" >&2
+              exit 1
+            fi
           ' _ {}
 
       - name: Package apps
