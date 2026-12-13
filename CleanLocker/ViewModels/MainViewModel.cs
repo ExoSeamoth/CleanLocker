@@ -20,7 +20,13 @@ public partial class MainViewModel(IKeyboardHook keyboardHook) : ObservableObjec
     public string Title => IsKeyboardLocked ? Locale.TitleLocked : Locale.TitleUnlocked;
     public string Description => IsKeyboardLocked ? Locale.DescriptionLocked : Locale.DescriptionUnlocked;
     public string Button => IsKeyboardLocked ? Locale.ButtonLocked : Locale.ButtonUnlocked;
-    public string Hint => IsKeyboardLocked ? Locale.HintLocked : Locale.HintUnlocked;
+    public string Hint => ErrorMessage ?? (IsKeyboardLocked ? Locale.HintLocked : Locale.HintUnlocked);
+    public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Hint))]
+    [NotifyPropertyChangedFor(nameof(HasError))]
+    public partial string? ErrorMessage { get; private set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IconData))]
@@ -34,15 +40,28 @@ public partial class MainViewModel(IKeyboardHook keyboardHook) : ObservableObjec
     private void LockUnlock()
     {
         if (IsKeyboardLocked)
+        {
             keyboardHook.Unlock();
-        else
-            keyboardHook.Lock();
+            IsKeyboardLocked = false;
+            ErrorMessage = null;
+            return;
+        }
 
+        var result = keyboardHook.Lock();
         IsKeyboardLocked = keyboardHook.IsLocked;
+        ErrorMessage = result switch
+        {
+            LockResult.Success => null,
+            LockResult.Unsupported => Locale.LockFailedUnsupported,
+            LockResult.PermissionDenied => Locale.LockFailedPermission,
+            _ => Locale.LockFailed
+        };
     }
 
     public void ForceUnlock()
     {
         keyboardHook.Unlock();
+        IsKeyboardLocked = false;
+        ErrorMessage = null;
     }
 }

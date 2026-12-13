@@ -9,8 +9,8 @@ public sealed partial class UnixKeyboardHook : IKeyboardHook
     // events go to a small hidden window owned by this app and nowhere else.
     // The grab dies with the X connection, so a killed app can never leave the
     // keyboard locked.
-    // shortcut: X11 only; on Wayland XOpenDisplay fails and Lock() silently does
-    // nothing, upgrade when a stable Wayland input-grab API exists.
+    // shortcut: X11 only; on Wayland Lock returns Unsupported instead of a
+    // partial XWayland grab, upgrade when a stable Wayland input-grab API exists.
 
     private const int CurrentTime = 0;
     private const int GrabModeAsync = 1;
@@ -54,45 +54,76 @@ public sealed partial class UnixKeyboardHook : IKeyboardHook
     [LibraryImport("libX11.so.6")]
     private static partial void XCloseDisplay(IntPtr display);
 
-    public void Lock()
+    public LockResult Lock()
     {
-        if (IsLocked) return;
+        if (IsLocked) return LockResult.Success;
+        if (IsWayland()) return LockResult.Unsupported;
 
-        _display = XOpenDisplay(IntPtr.Zero); // NULL means "use $DISPLAY"
-        if (_display == IntPtr.Zero) return; // no X11 display (e.g. Wayland)
-
-        IntPtr root = XRootWindow(_display, XDefaultScreen(_display));
-        // A hidden 1x1 window is needed because the grab window must be viewable.
-        _grabWindow = XCreateSimpleWindow(_display, root, -100, -100, 1, 1, 0, 0, 0);
-        XMapWindow(_display, _grabWindow);
-        XSync(_display, 0); // wait until the window is viewable, otherwise the grab fails
-
-        if (XGrabKeyboard(_display, _grabWindow, 0 /*ownerEvents=false*/, GrabModeAsync, GrabModeAsync, CurrentTime) != GrabSuccess)
+        try
         {
-            XDestroyWindow(_display, _grabWindow);
-            XCloseDisplay(_display);
-            _display = IntPtr.Zero;
-            _grabWindow = IntPtr.Zero;
-            return;
-        }
+            _display = XOpenDisplay(IntPtr.Zero); // NULL means "use $DISPLAY"
+            if (_display == IntPtr.Zero)
+                return LockResult.Failed;
 
-        IsLocked = true;
+            IntPtr root = XRootWindow(_display, XDefaultScreen(_display));
+            // A hidden 1x1 window is needed because the grab window must be viewable.
+            _grabWindow = XCreateSimpleWindow(_display, root, -100, -100, 1, 1, 0, 0, 0);
+            if (_grabWindow == IntPtr.Zero)
+            {
+                ReleaseDisplay(false);
+                return LockResult.Failed;
+            }
+
+            XMapWindow(_display, _grabWindow);
+            XSync(_display, 0); // wait until the window is viewable, otherwise the grab fails
+
+            if (XGrabKeyboard(_display, _grabWindow, 0 /*ownerEvents=false*/, GrabModeAsync, GrabModeAsync, CurrentTime) != GrabSuccess)
+            {
+                ReleaseDisplay(false);
+                return LockResult.Failed;
+            }
+
+            IsLocked = true;
+            return LockResult.Success;
+        }
+        catch (DllNotFoundException)
+        {
+            ReleaseDisplay(false);
+            return LockResult.Unsupported; // no libX11 on this system
+        }
+        catch
+        {
+            ReleaseDisplay(false);
+            return LockResult.Failed;
+        }
     }
 
     public void Unlock()
     {
         if (!IsLocked) return;
 
-        XUngrabKeyboard(_display, CurrentTime);
-        if (_grabWindow != IntPtr.Zero)
+        ReleaseDisplay(true);
+        IsLocked = false;
+    }
+
+    private void ReleaseDisplay(bool ungrab)
+    {
+        if (_display != IntPtr.Zero)
         {
-            XUnmapWindow(_display, _grabWindow);
-            XDestroyWindow(_display, _grabWindow);
+            if (ungrab) XUngrabKeyboard(_display, CurrentTime);
+            if (_grabWindow != IntPtr.Zero)
+            {
+                XUnmapWindow(_display, _grabWindow);
+                XDestroyWindow(_display, _grabWindow);
+            }
+            XCloseDisplay(_display);
         }
-        if (_display != IntPtr.Zero) XCloseDisplay(_display);
 
         _display = IntPtr.Zero;
         _grabWindow = IntPtr.Zero;
-        IsLocked = false;
     }
+
+    private static bool IsWayland() =>
+        string.Equals(Environment.GetEnvironmentVariable("XDG_SESSION_TYPE"), "wayland", StringComparison.OrdinalIgnoreCase)
+        || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY"));
 }

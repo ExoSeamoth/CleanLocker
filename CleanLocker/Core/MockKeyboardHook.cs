@@ -4,13 +4,14 @@ public sealed class MockKeyboardHook: IKeyboardHook
 {
     public bool IsLocked { get; private set; }
 
-    public void Lock()
+    public LockResult Lock()
     {
-        throw new System.NotImplementedException();
+        IsLocked = true;
+        return LockResult.Success;
     }
 
     public void Unlock()
     {
-        throw new System.NotImplementedException();
+        IsLocked = false;
     }
 }

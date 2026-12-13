@@ -114,6 +114,33 @@ namespace CleanLocker.Assets.Lang {
         }
         
         /// <summary>
+        ///     Looks up a localized string similar to Не удалось заблокировать клавиатуру. Попробуйте ещё раз..
+        /// </summary>
+        internal static string LockFailed {
+            get {
+                return ResourceManager.GetString("LockFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Разрешите CleanLocker в «Системные настройки → Конфиденциальность и безопасность → Универсальный доступ» и повторите..
+        /// </summary>
+        internal static string LockFailedPermission {
+            get {
+                return ResourceManager.GetString("LockFailedPermission", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Глобальная блокировка недоступна в этой сессии. В Linux нужна сессия X11 — Wayland этого не позволяет..
+        /// </summary>
+        internal static string LockFailedUnsupported {
+            get {
+                return ResourceManager.GetString("LockFailedUnsupported", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///     Looks up a localized string similar to ОЧИСТКА.
         /// </summary>
         internal static string ModePill {

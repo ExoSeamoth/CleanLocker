@@ -32,16 +32,25 @@
         <value>Клавиатура заблокирована</value>
     </data>
     <data name="HintLocked" xml:space="preserve">
-        <value>Закрытие окна приложения разблокируюет клавиатуру.</value>
+        <value>Закрытие окна приложения разблокирует клавиатуру.</value>
     </data>
     <data name="HintUnlocked" xml:space="preserve">
-        <value>Мышь продолжает работать пока клавиатура заблокирована.</value>
+        <value>Мышь продолжает работать, пока клавиатура заблокирована.</value>
     </data>
     <data name="DescriptionLocked" xml:space="preserve">
-        <value>Нажатия на клавиатуру игнорируются. Используйте кнопку внизу чтобы разблокировать клавиатуру.</value>
+        <value>Нажатия на клавиатуру игнорируются. Используйте кнопку внизу, чтобы разблокировать клавиатуру.</value>
     </data>
     <data name="DescriptionUnlocked" xml:space="preserve">
-        <value>Все клавиши работают стандартно. Заблокируюте их прежде чем начать чистить.</value>
+        <value>Все клавиши работают стандартно. Заблокируйте их, прежде чем начать чистить.</value>
+    </data>
+    <data name="LockFailed" xml:space="preserve">
+        <value>Не удалось заблокировать клавиатуру. Попробуйте ещё раз.</value>
+    </data>
+    <data name="LockFailedPermission" xml:space="preserve">
+        <value>Разрешите CleanLocker в «Системные настройки → Конфиденциальность и безопасность → Универсальный доступ» и повторите.</value>
+    </data>
+    <data name="LockFailedUnsupported" xml:space="preserve">
+        <value>Глобальная блокировка недоступна в этой сессии. В Linux нужна сессия X11 — Wayland этого не позволяет.</value>
     </data>
     <data name="ModePill" xml:space="preserve">
         <value>ОЧИСТКА</value>

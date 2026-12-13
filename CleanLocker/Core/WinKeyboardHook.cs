@@ -24,9 +24,9 @@ public sealed partial class WinKeyboardHook : IKeyboardHook
     
     public bool IsLocked { get; private set; }
 
-    public void Lock()
+    public LockResult Lock()
     {
-        if (IsLocked) return;
+        if (IsLocked) return LockResult.Success;
         _hookProcDelegate = HookCallback;
 
         // WH_KEYBOARD_LL — низкоуровневый хук: процедура исполняется в контексте потока,
@@ -37,10 +37,11 @@ public sealed partial class WinKeyboardHook : IKeyboardHook
         if (_hookId == IntPtr.Zero)
         {
             _hookProcDelegate = null;
-            return;
+            return LockResult.Failed;
         }
         
         IsLocked = true;
+        return LockResult.Success;
     }
 
     public void Unlock()
