@@ -44,6 +44,9 @@
         <LastGenOutput>Locale.Designer.cs</LastGenOutput>
       </EmbeddedResource>
       <EmbeddedResource Update="Assets\Lang\Locale.ru-RU.resx">
+        <!-- Explicit culture keeps the satellite when the CI SDK runs in invariant globalization. -->
+        <WithCulture>true</WithCulture>
+        <Culture>ru-RU</Culture>
         <Generator>ResXFileCodeGenerator</Generator>
         <LastGenOutput>Locale.ru-RU.Designer.cs</LastGenOutput>
       </EmbeddedResource>
